@@ -92,11 +92,19 @@ export class ImageActions {
     }
     try {
       const source: image.ImageSource = image.createImageSource(bytes);
-      const pixelMap: image.PixelMap = await source.createPixelMap();
-      const data: pasteboard.PasteData =
-        pasteboard.createData(pasteboard.MIMETYPE_PIXELMAP, pixelMap);
-      await pasteboard.getSystemPasteboard().setData(data);
-      return '';
+      try {
+        const pixelMap: image.PixelMap = await source.createPixelMap();
+        try {
+          const data: pasteboard.PasteData =
+            pasteboard.createData(pasteboard.MIMETYPE_PIXELMAP, pixelMap);
+          await pasteboard.getSystemPasteboard().setData(data);
+          return '';
+        } finally {
+          await pixelMap.release();
+        }
+      } finally {
+        await source.release();
+      }
     } catch (err) {
       // An undecodable body (an HTML error page served with an image content
       // type, say) lands here rather than producing a broken clip.
