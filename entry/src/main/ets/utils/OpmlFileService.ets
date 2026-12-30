@@ -173,7 +173,7 @@ export class OpmlFileService {
       return FileWriteResult.fail('picker: ' + error.message);
     }
     try {
-      OpmlFileService.writeBytes(uri, content);
+      await OpmlFileService.writeBytes(uri, content);
       return FileWriteResult.of(uri);
     } catch (err) {
       const error: BusinessError = err as BusinessError;
@@ -182,13 +182,13 @@ export class OpmlFileService {
     }
   }
 
-  private static writeBytes(uri: string, content: ArrayBuffer): void {
-    const file: fileIo.File = fileIo.openSync(uri,
+  private static async writeBytes(uri: string, content: ArrayBuffer): Promise<void> {
+    const file: fileIo.File = await fileIo.open(uri,
       fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE | fileIo.OpenMode.TRUNC);
     try {
-      fileIo.writeSync(file.fd, content);
+      await fileIo.write(file.fd, content);
     } finally {
-      fileIo.closeSync(file);
+      await fileIo.close(file);
     }
   }
 
